@@ -1,6 +1,15 @@
-import React from 'react';
-import { CircuitCanvas } from './CircuitCanvas';
-import { type GateConfig, type PartitionConfig } from './types';
+import React, { useMemo } from 'react';
+import { CircuitBoard } from './CircuitBoard';
+import {
+  buildHVHPath,
+  buildLinePath,
+  buildVHVPath,
+  getBottomInput,
+  getCenterInput,
+  getGateOutput,
+  getTopInput,
+} from './geometry.ts';
+import { type GateConfig, type PartitionConfig, type Point, type WireConfig } from './types';
 
 const PARTITIONS: PartitionConfig[] = [
   {
@@ -37,6 +46,52 @@ const GATES: GateConfig[] = [
 ];
 
 export default function App() {
+  const { wires, junctions } = useMemo(() => {
+    const pos = Object.fromEntries(GATES.map((g) => [g.id, g.position]));
+
+    const outA = getGateOutput(pos.a);
+    const outB = getGateOutput(pos.b);
+    const outC = getGateOutput(pos.c);
+    const outD = getGateOutput(pos.d);
+    const outE = getGateOutput(pos.e);
+    const outF = getGateOutput(pos.f);
+    const outG = getGateOutput(pos.g);
+    const outH = getGateOutput(pos.h);
+
+    const wireList: WireConfig[] = [
+      // Primary inputs
+      { id: 'in-a1', targetGateId: 'a', path: buildLinePath({ x: 10, y: getTopInput(pos.a).y }, getTopInput(pos.a)) },
+      { id: 'in-a2', targetGateId: 'a', path: buildLinePath({ x: 10, y: getBottomInput(pos.a).y }, getBottomInput(pos.a)) },
+      { id: 'in-b', targetGateId: 'b', path: buildLinePath({ x: 10, y: pos.b.y }, getCenterInput(pos.b)) },
+      { id: 'in-d2', targetGateId: 'd', path: buildLinePath({ x: 10, y: getBottomInput(pos.d).y }, getBottomInput(pos.d)) },
+
+      // Internal routing
+      { id: 'a-e', sourceGateId: 'a', targetGateId: 'e', path: buildHVHPath(outA, getTopInput(pos.e), 540) },
+      { id: 'a-c', sourceGateId: 'a', targetGateId: 'c', path: buildVHVPath(outA, getTopInput(pos.c), 200) },
+      { id: 'b-c', sourceGateId: 'b', targetGateId: 'c', path: buildVHVPath(outB, getBottomInput(pos.c), 300) },
+      { id: 'b-d', sourceGateId: 'b', targetGateId: 'd', path: buildVHVPath({ x: 300, y: outB.y }, getTopInput(pos.d), 300) },
+      { id: 'c-e', sourceGateId: 'c', targetGateId: 'e', path: buildHVHPath(outC, getBottomInput(pos.e), 560) },
+      { id: 'c-f', sourceGateId: 'c', targetGateId: 'f', path: buildHVHPath(outC, getTopInput(pos.f), 580) },
+      { id: 'd-f', sourceGateId: 'd', targetGateId: 'f', path: buildVHVPath(outD, getBottomInput(pos.f), 500) },
+      { id: 'e-g', sourceGateId: 'e', targetGateId: 'g', path: buildHVHPath(outE, getTopInput(pos.g), 780) },
+      { id: 'f-h', sourceGateId: 'f', targetGateId: 'h', path: buildHVHPath(outF, getCenterInput(pos.h), 800) },
+      { id: 'f-g', sourceGateId: 'f', targetGateId: 'g', path: buildVHVPath({ x: 800, y: outF.y }, getBottomInput(pos.g), 440) },
+
+      // Primary outputs
+      { id: 'out-g', sourceGateId: 'g', path: buildLinePath(outG, { x: 1060, y: outG.y }) },
+      { id: 'out-h', sourceGateId: 'h', path: buildLinePath(outH, { x: 1060, y: outH.y }) },
+    ];
+
+    const junctionList: Point[] = [
+      { x: 200, y: outA.y },
+      { x: 300, y: outB.y },
+      { x: 560, y: outC.y },
+      { x: 800, y: outF.y },
+    ];
+
+    return { wires: wireList, junctions: junctionList };
+  }, []);
+
   return (
     <div
       style={{
@@ -49,7 +104,12 @@ export default function App() {
         fontFamily: 'sans-serif',
       }}
     >
-      <CircuitCanvas partitions={PARTITIONS} gates={GATES} />
+      <CircuitBoard
+        partitions={PARTITIONS}
+        gates={GATES}
+        wires={wires}
+        junctions={junctions}
+      />
     </div>
   );
 }
