@@ -10,6 +10,9 @@ interface CircuitBoardProps {
   gates: GateConfig[];
   wires: WireConfig[];
   junctions: Point[];
+  assignments: Record<string, string> | null,
+  currentGateId: string | null
+  finished,
 }
 
 export const CircuitBoard: React.FC<CircuitBoardProps> = ({
@@ -17,8 +20,13 @@ export const CircuitBoard: React.FC<CircuitBoardProps> = ({
   gates,
   wires,
   junctions,
+  assignments,
+  currentGateId,
+  gatePositions,
+  finished
 }) => {
   const [activeGateId, setActiveGateId] = useState<string | null>(null);
+
 
   return (
     <svg
@@ -33,7 +41,7 @@ export const CircuitBoard: React.FC<CircuitBoardProps> = ({
         height: 'auto',
       }}
     >
-      {partitions.map((partition) => (
+      {finished && partitions.map((partition) => (
         <PartitionBox key={partition.id} partition={partition} />
       ))}
 
@@ -45,6 +53,9 @@ export const CircuitBoard: React.FC<CircuitBoardProps> = ({
 
       {gates.map((gate) => (
         <GateNode
+          position={gatePositions[gate.id] ?? gate.position}
+          isCurrentStep={currentGateId === gate.id}
+          partitionColor={assignments![gate.id]}
           key={gate.id}
           gate={gate}
           isHighlighted={activeGateId === gate.id}

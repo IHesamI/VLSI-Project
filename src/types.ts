@@ -1,3 +1,7 @@
+export type PinKind = 'top' | 'bottom' | 'center' | 'output';
+
+export type RouteStyle = 'hvh' | 'vhv' | 'line';
+
 export interface Point {
   x: number;
   y: number;
@@ -23,9 +27,20 @@ export interface PartitionConfig {
   fillColor: string;
 }
 
-export interface WireConfig {
+export interface WireSpec {
   id: string;
   sourceGateId?: string;
+  sourcePoint?: Point; // used for primary inputs
+  sourcePin?: PinKind;
   targetGateId?: string;
+  targetPoint?: Point; // used for primary outputs
+  targetPin?: PinKind;
+  routeStyle: RouteStyle;
+  midCoord?: number; // midX for 'hvh', midY for 'vhv'
+}
+
+export interface ComputedWire extends WireSpec {
   path: string;
+  start: Point;
+  end: Point;
 }
