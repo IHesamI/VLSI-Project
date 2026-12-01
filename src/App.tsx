@@ -1,5 +1,130 @@
+// src/App.jsx
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import GateToolbar from './component/GateToolbar';
+import CircuitCanvas from './component/CircuitCanvas';
+import StatusBar from './component/StatusBar';
+import ExportModal from './component/ExportModal';
+import { computeEvaluatedGates, buildExportData } from './component/CircuitHelper';
+import './styles/LogicPlayground.css';
+import { indexToLetters } from './utils/GateUtils';
+import type { Cell } from './utils/types';
+import SeedGrowthVisualizer from './component/Visualizer';
+import { getMockSG } from './mock/sgdata';
+
 export default function App() {
-  return (<>
-  zarp
-  </>);
+  const [gates, setGates] = useState([]);
+  const [wires, setWires] = useState([]);
+  const [nextGateId, setNextGateId] = useState(1);
+  const [selectedWireIndex, setSelectedWireIndex] = useState(-1);
+  const [seedData, setSeedData] = useState<Cell[] | null>(getMockSG());
+
+  const evaluatedGates = useMemo(() => computeEvaluatedGates(gates, wires), [gates, wires]);
+
+  const handleAddGate = useCallback(
+    (type, x, y) => {
+      const id = nextGateId;
+      setNextGateId((prev) => prev + 1);
+      setGates((prev) => [
+        ...prev,
+        {
+          id,
+          name: indexToLetters(id - 1),
+          type,
+          x,
+          y,
+        },
+      ]);
+      setSelectedWireIndex(-1);
+    },
+    [nextGateId]
+  );
+
+  const handleMoveGate = useCallback((gateId, x, y) => {
+    setGates((prev) => prev.map((g) => (g.id === gateId ? { ...g, x, y } : g)));
+  }, []);
+
+  const handleRenameGate = useCallback((gateId, name) => {
+    setGates((prev) => prev.map((g) => (g.id === gateId ? { ...g, name } : g)));
+  }, []);
+
+  const handleConnectWire = useCallback((newWire) => {
+    setWires((prev) => [
+      ...prev.filter(
+        (w) => !(w.toGateId === newWire.toGateId && w.toInputIndex === newWire.toInputIndex)
+      ),
+      newWire,
+    ]);
+  }, []);
+
+  const handleClearAll = useCallback(() => {
+    setGates([]);
+    setWires([]);
+    setNextGateId(1);
+    setSelectedWireIndex(-1);
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selectedWireIndex !== -1 && selectedWireIndex < wires.length) {
+          setWires((prev) => prev.filter((_, idx) => idx !== selectedWireIndex));
+          setSelectedWireIndex(-1);
+          e.preventDefault();
+        }
+      } else if (e.key === 'Escape') {
+        setSelectedWireIndex(-1);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedWireIndex, wires.length]);
+
+  const handleVisualizer = () => {
+    const data =buildExportData(evaluatedGates, wires);
+    setSeedData(data);
+  }
+
+  // const exportData = useMemo(
+  //   () => (isExportOpen ? buildExportData(evaluatedGates, wires) : null),
+  //   [isExportOpen, evaluatedGates, wires]
+  // );
+
+  return (
+    <div className="logic-page">
+      <div className="app">
+        {
+          seedData ?
+            <SeedGrowthVisualizer
+              initialCells={seedData}
+            />
+            :
+            <>
+              <GateToolbar />
+              <CircuitCanvas
+                gates={evaluatedGates}
+                wires={wires}
+                selectedWireIndex={selectedWireIndex}
+                onSelectWire={setSelectedWireIndex}
+                onAddGate={handleAddGate}
+                onMoveGate={handleMoveGate}
+                onRenameGate={handleRenameGate}
+                onConnectWire={handleConnectWire}
+                onClearSelection={() => setSelectedWireIndex(-1)}
+              />
+
+              <StatusBar
+                onClear={handleClearAll}
+                handleVisualizer={handleVisualizer}
+              />
+            </>}
+      </div>
+
+      {/* <ExportModal
+        isOpen={isExportOpen}
+        data={exportData}
+        onClose={() => setIsExportOpen(false)}
+      /> */}
+    </div>
+  );
 }

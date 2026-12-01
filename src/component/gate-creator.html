@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logic gates · named nodes + export</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            background: #1e1e2f;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .app {
+            background: #2a2a3c;
+            border-radius: 28px;
+            padding: 24px 24px 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+            width: fit-content;
+        }
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            margin: 0 0 18px 8px;
+            color: #cdd6f4;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        h1 span {
+            background: #585b70;
+            color: #1e1e2f;
+            font-size: 0.8rem;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 0 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .gate-btn {
+            background: #313244;
+            border: none;
+            border-radius: 30px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #cdd6f4;
+            cursor: grab;
+            box-shadow: 0 6px 0 #181825, 0 8px 16px rgba(0, 0, 0, 0.3);
+            transition: transform 0.06s, box-shadow 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            letter-spacing: 0.4px;
+            border: 1px solid #45475a;
+        }
+        .gate-btn:active {
+            cursor: grabbing;
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #181825, 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+        .gate-btn[data-type="AND"] { background: #89b4fa; color: #1e1e2f; border-color: #b4c9ff; }
+        .gate-btn[data-type="OR"]  { background: #a6e3a1; color: #1e1e2f; border-color: #c5f0c0; }
+        .gate-btn[data-type="NOT"] { background: #f9e2af; color: #1e1e2f; border-color: #fde68a; }
+        .gate-btn[data-type="XOR"] { background: #f5c2e7; color: #1e1e2f; border-color: #fad1f0; }
+
+        .canvas-wrapper {
+            background: #11111b;
+            border-radius: 24px;
+            padding: 8px;
+            box-shadow: inset 0 0 0 1px #313244, 0 12px 28px rgba(0, 0, 0, 0.6);
+        }
+        canvas {
+            display: block;
+            width: 900px;
+            height: 560px;
+            border-radius: 18px;
+            background: #1e1e2f;
+            cursor: crosshair;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7);
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            padding: 0 8px;
+            color: #a6adc8;
+            font-size: 0.9rem;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .left-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .btn {
+            border: none;
+            border-radius: 40px;
+            padding: 8px 22px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #181825, 0 6px 12px black;
+            transition: transform 0.06s, box-shadow 0.1s;
+            letter-spacing: 0.3px;
+            font-size: 0.9rem;
+        }
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #181825, 0 6px 12px black;
+        }
+        .btn-clear {
+            background: #f38ba8;
+            color: #1e1e2f;
+            border: 1px solid #ffb3c1;
+        }
+        .btn-export {
+            background: #a6e3a1;
+            color: #1e1e2f;
+            border: 1px solid #c5f0c0;
+        }
+        .hint {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            background: #181825;
+            padding: 8px 18px;
+            border-radius: 50px;
+            border: 1px solid #313244;
+        }
+        .hint kbd {
+            background: #313244;
+            padding: 2px 8px;
+            border-radius: 30px;
+            color: #cdd6f4;
+            font-weight: 600;
+            margin: 0 2px;
+        }
+
+        /* ---- modal for export ---- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal {
+            background: #1e1e2f;
+            border-radius: 24px;
+            padding: 24px;
+            max-width: 720px;
+            width: 100%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 30px 60px black;
+            border: 1px solid #45475a;
+        }
+        .modal h2 {
+            margin: 0 0 12px 0;
+            color: #cdd6f4;
+            font-weight: 400;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal h2 button {
+            background: #313244;
+            border: none;
+            color: #cdd6f4;
+            font-size: 1.4rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal pre {
+            background: #11111b;
+            padding: 18px;
+            border-radius: 16px;
+            overflow: auto;
+            max-height: 60vh;
+            color: #a6e3a1;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            border: 1px solid #313244;
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .modal-actions .btn {
+            box-shadow: 0 4px 0 #181825, 0 6px 12px black;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>
+        ⚡ Logic playground
+        <span>named nodes · export</span>
+    </h1>
+
+    <div class="toolbar">
+        <div class="gate-btn" draggable="true" data-type="AND">🔹 AND</div>
+        <div class="gate-btn" draggable="true" data-type="OR">🔸 OR</div>
+        <div class="gate-btn" draggable="true" data-type="NOT">🔺 NOT</div>
+        <div class="gate-btn" draggable="true" data-type="XOR">🔶 XOR</div>
+    </div>
+
+    <div class="canvas-wrapper">
+        <canvas id="circuitCanvas" width="900" height="560"></canvas>
+    </div>
+
+    <div class="status-bar">
+        <div class="left-actions">
+            <button class="btn btn-clear" id="clearBtn">🗑️ Clear all</button>
+            <button class="btn btn-export" id="exportBtn">📤 Export Nodes</button>
+        </div>
+        <div class="hint">
+            <span><kbd>Drag</kbd> gate</span>
+            <span><kbd>Click</kbd> output → input</span>
+            <span><kbd>Del</kbd> remove wire</span>
+            <span><kbd>Double‑click</kbd> gate to rename</span>
+        </div>
+    </div>
+</div>
+
+<!-- Export modal -->
+<div class="modal-overlay" id="exportModal">
+    <div class="modal">
+        <h2>
+            📦 Exported nodes
+            <button id="closeModalBtn">×</button>
+        </h2>
+        <pre id="exportJson">—</pre>
+        <div class="modal-actions">
+            <button class="btn btn-clear" id="copyBtn" style="background:#89b4fa; border-color:#b4c9ff;">📋 Copy JSON</button>
+            <button class="btn" id="downloadBtn" style="background:#f9e2af; border-color:#fde68a;">⬇️ Download</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const canvas = document.getElementById('circuitCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ---------- data ----------
+        let gates = [];                 // { id, name, type, x, y, inputs: [ { gateId, outputIndex } ], outputValue }
+        let wires = [];                // { fromGateId, fromOutputIndex, toGateId, toInputIndex }
+        let nextGateId = 1;
+
+        // connection state
+        let selectedOutput = null;     // { gateId, outputIndex }
+        let hoveredGateId = null;
+        let hoveredInputIndex = null;
+
+        // dragging from toolbar
+        let dragType = null;
+
+        // dragging existing gate on canvas
+        let draggingGate = null;
+        let dragOffsetX = 0, dragOffsetY = 0;
+
+        // selected wire for deletion (index in wires array)
+        let selectedWireIndex = -1;
+
+        // name editing
+        let editingGate = null;        // gate object currently being renamed
+
+        // ---------- constants ----------
+        const GATE_WIDTH = 100;
+        const GATE_HEIGHT = 64;
+        const INPUT_RADIUS = 7;
+        const OUTPUT_RADIUS = 8;
+        const PORT_SPACING = 18;
+
+        // ---------- helper: gate geometry ----------
+        function getGateInputsCount(type) {
+            return type === 'NOT' ? 1 : 2;
+        }
+
+        function getInputPositions(gate) {
+            const count = getGateInputsCount(gate.type);
+            const positions = [];
+            const startY = gate.y + GATE_HEIGHT / 2 - ((count - 1) * PORT_SPACING) / 2;
+            for (let i = 0; i < count; i++) {
+                positions.push({
+                    x: gate.x,
+                    y: startY + i * PORT_SPACING
+                });
+            }
+            return positions;
+        }
+
+        function getOutputPosition(gate) {
+            return { x: gate.x + GATE_WIDTH, y: gate.y + GATE_HEIGHT / 2 };
+        }
+
+        // ---------- gate evaluation ----------
+        function evaluateGate(gate) {
+            const inputs = [];
+            const count = getGateInputsCount(gate.type);
+
+            for (let i = 0; i < count; i++) {
+                const wire = wires.find(w => w.toGateId === gate.id && w.toInputIndex === i);
+                if (wire) {
+                    const srcGate = gates.find(g => g.id === wire.fromGateId);
+                    if (srcGate) {
+                        inputs.push(evaluateGate(srcGate)); // recursive evaluate
+                    } else {
+                        inputs.push(false);
+                    }
+                } else {
+                    inputs.push(false); // unconnected → false (0)
+                }
+            }
+
+            switch (gate.type) {
+                case 'AND': return inputs.every(v => v === true);
+                case 'OR':  return inputs.some(v => v === true);
+                case 'NOT': return !inputs[0];
+                case 'XOR': return inputs[0] !== inputs[1];
+                default: return false;
+            }
+        }
+
+        function updateAllOutputs() {
+            gates.forEach(g => {
+                g.outputValue = evaluateGate(g);
+            });
+        }
+
+        // ---------- draw ----------
+        function draw() {
+            updateAllOutputs();
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // draw wires (behind gates)
+            wires.forEach((wire, idx) => {
+                const fromGate = gates.find(g => g.id === wire.fromGateId);
+                const toGate = gates.find(g => g.id === wire.toGateId);
+                if (!fromGate || !toGate) return;
+
+                const fromPos = getOutputPosition(fromGate);
+                const toPositions = getInputPositions(toGate);
+                const toPos = toPositions[wire.toInputIndex];
+                if (!toPos) return;
+
+                let color = '#89b4fa';
+                let lineWidth = 3;
+
+                if (selectedWireIndex === idx) {
+                    color = '#f38ba8';
+                    lineWidth = 5;
+                } else if (fromGate.outputValue === true) {
+                    color = '#a6e3a1';
+                } else {
+                    color = '#6c7086';
+                }
+
+                ctx.beginPath();
+                ctx.moveTo(fromPos.x, fromPos.y);
+                const cp1x = fromPos.x + 50;
+                const cp1y = fromPos.y;
+                const cp2x = toPos.x - 50;
+                const cp2y = toPos.y;
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, toPos.x, toPos.y);
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth;
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 8;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // arrowhead
+                const angle = Math.atan2(toPos.y - cp2y, toPos.x - cp2x);
+                const arrowSize = 8;
+                ctx.beginPath();
+                ctx.moveTo(toPos.x, toPos.y);
+                ctx.lineTo(toPos.x - arrowSize * Math.cos(angle - 0.5), toPos.y - arrowSize * Math.sin(angle - 0.5));
+                ctx.lineTo(toPos.x - arrowSize * Math.cos(angle + 0.5), toPos.y - arrowSize * Math.sin(angle + 0.5));
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.shadowBlur = 8;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+            // draw gates
+            gates.forEach(gate => {
+                const isHovered = (hoveredGateId === gate.id);
+                const borderColor = isHovered ? '#f9e2af' : '#585b70';
+
+                let fillColor;
+                if (gate.type === 'AND') fillColor = '#89b4fa';
+                else if (gate.type === 'OR') fillColor = '#a6e3a1';
+                else if (gate.type === 'NOT') fillColor = '#f9e2af';
+                else fillColor = '#f5c2e7';
+
+                ctx.shadowColor = 'rgba(0,0,0,0.6)';
+                ctx.shadowBlur = 12;
+                ctx.shadowOffsetY = 4;
+
+                const r = 16;
+                ctx.beginPath();
+                ctx.moveTo(gate.x + r, gate.y);
+                ctx.lineTo(gate.x + GATE_WIDTH - r, gate.y);
+                ctx.quadraticCurveTo(gate.x + GATE_WIDTH, gate.y, gate.x + GATE_WIDTH, gate.y + r);
+                ctx.lineTo(gate.x + GATE_WIDTH, gate.y + GATE_HEIGHT - r);
+                ctx.quadraticCurveTo(gate.x + GATE_WIDTH, gate.y + GATE_HEIGHT, gate.x + GATE_WIDTH - r, gate.y + GATE_HEIGHT);
+                ctx.lineTo(gate.x + r, gate.y + GATE_HEIGHT);
+                ctx.quadraticCurveTo(gate.x, gate.y + GATE_HEIGHT, gate.x, gate.y + GATE_HEIGHT - r);
+                ctx.lineTo(gate.x, gate.y + r);
+                ctx.quadraticCurveTo(gate.x, gate.y, gate.x + r, gate.y);
+                ctx.closePath();
+
+                ctx.fillStyle = fillColor;
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.shadowOffsetY = 0;
+                ctx.strokeStyle = borderColor;
+                ctx.lineWidth = isHovered ? 4 : 2.5;
+                ctx.stroke();
+
+                // type label
+                ctx.font = 'bold 20px "Segoe UI", monospace';
+                ctx.fillStyle = '#1e1e2f';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(gate.type, gate.x + GATE_WIDTH / 2, gate.y + GATE_HEIGHT / 2 - 8);
+
+                // gate name (small, below type)
+                ctx.font = '11px "Segoe UI", monospace';
+                ctx.fillStyle = '#1e1e2f';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                const displayName = gate.name || ('g' + gate.id);
+                ctx.fillText(displayName, gate.x + GATE_WIDTH / 2, gate.y + GATE_HEIGHT / 2 + 12);
+
+                // output value dot
+                const outPos = getOutputPosition(gate);
+                ctx.beginPath();
+                ctx.arc(outPos.x, outPos.y, 6, 0, 2 * Math.PI);
+                ctx.fillStyle = gate.outputValue ? '#a6e3a1' : '#45475a';
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = gate.outputValue ? '#a6e3a1' : 'transparent';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // input ports
+                const inputs = getInputPositions(gate);
+                inputs.forEach((pos, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(pos.x, pos.y, INPUT_RADIUS, 0, 2 * Math.PI);
+                    ctx.fillStyle = '#313244';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#000000';
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = '#cdd6f4';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    if (hoveredGateId === gate.id && hoveredInputIndex === idx && selectedOutput) {
+                        ctx.beginPath();
+                        ctx.arc(pos.x, pos.y, INPUT_RADIUS + 3, 0, 2 * Math.PI);
+                        ctx.fillStyle = 'rgba(249, 226, 175, 0.35)';
+                        ctx.fill();
+                    }
+                });
+
+                // output port
+                ctx.beginPath();
+                ctx.arc(outPos.x, outPos.y, OUTPUT_RADIUS, 0, 2 * Math.PI);
+                ctx.fillStyle = '#f9e2af';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#f9e2af';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = '#1e1e2f';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                if (selectedOutput && selectedOutput.gateId === gate.id) {
+                    ctx.beginPath();
+                    ctx.arc(outPos.x, outPos.y, OUTPUT_RADIUS + 3, 0, 2 * Math.PI);
+                    ctx.fillStyle = 'rgba(249, 226, 175, 0.3)';
+                    ctx.fill();
+                }
+            });
+
+            if (selectedOutput) {
+                const srcGate = gates.find(g => g.id === selectedOutput.gateId);
+                if (srcGate) {
+                    const fromPos = getOutputPosition(srcGate);
+                    ctx.beginPath();
+                    ctx.arc(fromPos.x, fromPos.y, 12, 0, 2 * Math.PI);
+                    ctx.strokeStyle = '#f9e2af';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+        }
+
+        // ---------- hit testing ----------
+        function findGateAt(x, y) {
+            for (let i = gates.length - 1; i >= 0; i--) {
+                const g = gates[i];
+                if (x >= g.x && x <= g.x + GATE_WIDTH && y >= g.y && y <= g.y + GATE_HEIGHT) {
+                    return g;
+                }
+            }
+            return null;
+        }
+
+        function findInputPortAt(x, y) {
+            for (let i = gates.length - 1; i >= 0; i--) {
+                const gate = gates[i];
+                const inputs = getInputPositions(gate);
+                for (let idx = 0; idx < inputs.length; idx++) {
+                    const pos = inputs[idx];
+                    const dx = x - pos.x;
+                    const dy = y - pos.y;
+                    if (dx * dx + dy * dy <= (INPUT_RADIUS + 6) ** 2) {
+                        return { gateId: gate.id, inputIndex: idx };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function findOutputPortAt(x, y) {
+            for (let i = gates.length - 1; i >= 0; i--) {
+                const gate = gates[i];
+                const pos = getOutputPosition(gate);
+                const dx = x - pos.x;
+                const dy = y - pos.y;
+                if (dx * dx + dy * dy <= (OUTPUT_RADIUS + 6) ** 2) {
+                    return { gateId: gate.id, outputIndex: 0 };
+                }
+            }
+            return null;
+        }
+
+        function findWireAt(x, y) {
+            for (let i = wires.length - 1; i >= 0; i--) {
+                const w = wires[i];
+                const fromGate = gates.find(g => g.id === w.fromGateId);
+                const toGate = gates.find(g => g.id === w.toGateId);
+                if (!fromGate || !toGate) continue;
+                const fromPos = getOutputPosition(fromGate);
+                const toPositions = getInputPositions(toGate);
+                const toPos = toPositions[w.toInputIndex];
+                if (!toPos) continue;
+
+                const steps = 20;
+                for (let s = 0; s <= steps; s++) {
+                    const t = s / steps;
+                    const cp1x = fromPos.x + 50;
+                    const cp1y = fromPos.y;
+                    const cp2x = toPos.x - 50;
+                    const cp2y = toPos.y;
+                    const mt = 1 - t;
+                    const bx = mt*mt*mt*fromPos.x + 3*mt*mt*t*cp1x + 3*mt*t*t*cp2x + t*t*t*toPos.x;
+                    const by = mt*mt*mt*fromPos.y + 3*mt*mt*t*cp1y + 3*mt*t*t*cp2y + t*t*t*toPos.y;
+                    const dx = x - bx;
+                    const dy = y - by;
+                    if (dx*dx + dy*dy < 64) {
+                        return i;
+                    }
+                }
+            }
+            return -1;
+        }
+
+        // ---------- canvas events ----------
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            if (draggingGate) {
+                draggingGate.x = mouseX - dragOffsetX;
+                draggingGate.y = mouseY - dragOffsetY;
+                draggingGate.x = Math.max(10, Math.min(canvas.width - GATE_WIDTH - 10, draggingGate.x));
+                draggingGate.y = Math.max(10, Math.min(canvas.height - GATE_HEIGHT - 10, draggingGate.y));
+                draw();
+                return;
+            }
+
+            const inputPort = findInputPortAt(mouseX, mouseY);
+            const outputPort = findOutputPortAt(mouseX, mouseY);
+            const gateUnder = findGateAt(mouseX, mouseY);
+
+            if (inputPort) {
+                hoveredGateId = inputPort.gateId;
+                hoveredInputIndex = inputPort.inputIndex;
+            } else {
+                hoveredGateId = null;
+                hoveredInputIndex = null;
+            }
+
+            if (gateUnder) {
+                hoveredGateId = gateUnder.id;
+            }
+
+            if (outputPort) {
+                canvas.style.cursor = 'pointer';
+            } else if (inputPort && selectedOutput) {
+                canvas.style.cursor = 'pointer';
+            } else if (gateUnder) {
+                canvas.style.cursor = 'grab';
+            } else {
+                canvas.style.cursor = 'crosshair';
+            }
+
+            draw();
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            // output port
+            const outputPort = findOutputPortAt(mouseX, mouseY);
+            if (outputPort) {
+                selectedOutput = { gateId: outputPort.gateId, outputIndex: outputPort.outputIndex };
+                draw();
+                e.preventDefault();
+                return;
+            }
+
+            // input port
+            const inputPort = findInputPortAt(mouseX, mouseY);
+            if (inputPort && selectedOutput) {
+                if (selectedOutput.gateId !== inputPort.gateId) {
+                    wires = wires.filter(w => !(w.toGateId === inputPort.gateId && w.toInputIndex === inputPort.inputIndex));
+                    wires.push({
+                        fromGateId: selectedOutput.gateId,
+                        fromOutputIndex: selectedOutput.outputIndex,
+                        toGateId: inputPort.gateId,
+                        toInputIndex: inputPort.inputIndex
+                    });
+                }
+                selectedOutput = null;
+                draw();
+                e.preventDefault();
+                return;
+            }
+
+            // wire
+            const wireIdx = findWireAt(mouseX, mouseY);
+            if (wireIdx !== -1) {
+                selectedWireIndex = wireIdx;
+                selectedOutput = null;
+                draw();
+                e.preventDefault();
+                return;
+            }
+
+            // gate
+            const gate = findGateAt(mouseX, mouseY);
+            if (gate) {
+                draggingGate = gate;
+                dragOffsetX = mouseX - gate.x;
+                dragOffsetY = mouseY - gate.y;
+                selectedOutput = null;
+                selectedWireIndex = -1;
+                canvas.style.cursor = 'grabbing';
+                draw();
+                e.preventDefault();
+                return;
+            }
+
+            // empty
+            selectedOutput = null;
+            selectedWireIndex = -1;
+            draw();
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            if (draggingGate) {
+                draggingGate = null;
+                canvas.style.cursor = 'grab';
+                draw();
+            }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            if (draggingGate) {
+                draggingGate = null;
+                draw();
+            }
+            hoveredGateId = null;
+            hoveredInputIndex = null;
+            draw();
+        });
+
+        // double‑click to rename gate
+        canvas.addEventListener('dblclick', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            const gate = findGateAt(mouseX, mouseY);
+            if (gate) {
+                const newName = prompt('Rename gate:', gate.name || ('g' + gate.id));
+                if (newName !== null) {
+                    gate.name = newName.trim() || ('g' + gate.id);
+                }
+                draw();
+                e.preventDefault();
+            }
+        });
+
+        // ---------- drag & drop from toolbar ----------
+        document.querySelectorAll('.gate-btn').forEach(btn => {
+            btn.addEventListener('dragstart', (e) => {
+                dragType = btn.dataset.type;
+                e.dataTransfer.setData('text/plain', dragType);
+                e.dataTransfer.effectAllowed = 'copy';
+            });
+        });
+
+        canvas.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+        });
+
+        canvas.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const type = e.dataTransfer.getData('text/plain');
+            if (!type || !['AND', 'OR', 'NOT', 'XOR'].includes(type)) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseY = (e.clientY - rect.top) * scaleY;
+
+            const id = nextGateId++;
+            const newGate = {
+                id: id,
+                name: 'g' + id,          // default name
+                type: type,
+                x: mouseX - GATE_WIDTH / 2,
+                y: mouseY - GATE_HEIGHT / 2,
+                outputValue: false
+            };
+            newGate.x = Math.max(10, Math.min(canvas.width - GATE_WIDTH - 10, newGate.x));
+            newGate.y = Math.max(10, Math.min(canvas.height - GATE_HEIGHT - 10, newGate.y));
+
+            gates.push(newGate);
+            selectedOutput = null;
+            selectedWireIndex = -1;
+            draw();
+        });
+
+        // ---------- keyboard ----------
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                if (selectedWireIndex !== -1 && selectedWireIndex < wires.length) {
+                    wires.splice(selectedWireIndex, 1);
+                    selectedWireIndex = -1;
+                    draw();
+                    e.preventDefault();
+                }
+            }
+            if (e.key === 'Escape') {
+                selectedOutput = null;
+                selectedWireIndex = -1;
+                draw();
+            }
+        });
+
+        // ---------- clear ----------
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            gates = [];
+            wires = [];
+            nextGateId = 1;
+            selectedOutput = null;
+            selectedWireIndex = -1;
+            hoveredGateId = null;
+            hoveredInputIndex = null;
+            draggingGate = null;
+            draw();
+        });
+
+        // ---------- export ----------
+        function buildExportData() {
+            // Build a map of net names based on wire connections.
+            // Each net is identified by the source gate output, e.g. "g1.out"
+            const netsByWire = new Map(); // wireKey -> net name
+
+            // also assign a net name for every gate output (even if not connected)
+            gates.forEach(g => {
+                const key = `${g.id}:out`;
+                netsByWire.set(key, `${g.name || 'g'+g.id}.out`);
+            });
+
+            // For each wire, the net is the output of the source gate
+            wires.forEach(w => {
+                const key = `${w.fromGateId}:out`;
+                if (!netsByWire.has(key)) {
+                    const srcGate = gates.find(g => g.id === w.fromGateId);
+                    netsByWire.set(key, `${srcGate?.name || 'g'+w.fromGateId}.out`);
+                }
+            });
+
+            // Build node list
+            const nodes = gates.map(g => {
+                const inputNets = [];
+                const outputNets = [];
+
+                const inputCount = getGateInputsCount(g.type);
+                for (let i = 0; i < inputCount; i++) {
+                    const wire = wires.find(w => w.toGateId === g.id && w.toInputIndex === i);
+                    if (wire) {
+                        const netKey = `${wire.fromGateId}:out`;
+                        const netName = netsByWire.get(netKey) || `net_${wire.fromGateId}_out`;
+                        inputNets.push(netName);
+                    } else {
+                        inputNets.push(null); // unconnected input
+                    }
+                }
+
+                // output net (one per gate)
+                const outKey = `${g.id}:out`;
+                const outNetName = netsByWire.get(outKey) || `${g.name || 'g'+g.id}.out`;
+                outputNets.push(outNetName);
+
+                return {
+                    id: g.id,
+                    name: g.name || ('g' + g.id),
+                    type: g.type,
+                    value: g.outputValue,
+                    position: { x: Math.round(g.x), y: Math.round(g.y) },
+                    inputs: inputNets,
+                    outputs: outputNets
+                };
+            });
+
+            // also list all unique nets
+            const allNets = Array.from(new Set(netsByWire.values()));
+
+            return {
+                nodes: nodes,
+                nets: allNets,
+                generatedAt: new Date().toISOString()
+            };
+        }
+
+        const exportModal = document.getElementById('exportModal');
+        const exportJson = document.getElementById('exportJson');
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const data = buildExportData();
+            exportJson.textContent = JSON.stringify(data, null, 2);
+            exportModal.classList.add('open');
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            exportModal.classList.remove('open');
+        });
+
+        exportModal.addEventListener('click', (e) => {
+            if (e.target === exportModal) {
+                exportModal.classList.remove('open');
+            }
+        });
+
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            navigator.clipboard.writeText(exportJson.textContent).then(() => {
+                const btn = document.getElementById('copyBtn');
+                const orig = btn.textContent;
+                btn.textContent = '✅ Copied!';
+                setTimeout(() => btn.textContent = orig, 1500);
+            }).catch(() => {
+                alert('Could not copy. Please select and copy manually.');
+            });
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', () => {
+            const blob = new Blob([exportJson.textContent], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'logic-nodes.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // ---------- initial draw ----------
+        draw();
+    })();
+</script>
+</body>
+</html>
