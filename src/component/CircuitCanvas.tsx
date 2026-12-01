@@ -23,6 +23,7 @@ export default function CircuitCanvas({
   onRenameGate,
   onConnectWire,
   onClearSelection,
+  onDeleteGate,
 }) {
   const canvasRef = useRef(null);
 
@@ -35,7 +36,7 @@ export default function CircuitCanvas({
   const dragOffsetRef = useRef({ x: 0, y: 0 });
 
   const getCanvasCoords = (e) => {
-    const canvas = canvasRef.current;
+    const canvas = canvasRef.current! as HTMLCanvasElement;
     const rect = canvas.getBoundingClientRect();
     return {
       x: ((e.clientX - rect.left) * canvas.width) / rect.width,
@@ -394,6 +395,27 @@ export default function CircuitCanvas({
     setHoveredInputIndex(null);
   };
 
+  const handleContextMenu = (e) => {
+    e.preventDefault();
+    const { x: mouseX, y: mouseY } = getCanvasCoords(e);
+    const gate = findGateAt(mouseX, mouseY);
+    if (!gate) return;
+
+    const connectedWires = wires.filter(
+      (w) => w.fromGateId === gate.id || w.toGateId === gate.id
+    );
+    const msg =
+      connectedWires.length > 0
+        ? `Delete gate "${gate.name || 'g' + gate.id}" and its ${connectedWires.length} connected wire(s)?`
+        : `Delete gate "${gate.name || 'g' + gate.id}"?`;
+
+    if (window.confirm(msg)) {
+      // Clear any in-progress connection originating from this gate
+      if (selectedOutput?.gateId === gate.id) setSelectedOutput(null);
+      onDeleteGate(gate.id);
+    }
+  };
+
   const handleDoubleClick = (e) => {
     const { x: mouseX, y: mouseY } = getCanvasCoords(e);
     const gate = findGateAt(mouseX, mouseY);
@@ -426,12 +448,13 @@ export default function CircuitCanvas({
         ref={canvasRef}
         width={CANVAS_WIDTH}
         height={CANVAS_HEIGHT}
-        style={{ cursor,flex:'1' }}
+        style={{ cursor, flex: '1' }}
         onMouseMove={handleMouseMove}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
         onDoubleClick={handleDoubleClick}
+        onContextMenu={handleContextMenu}   // <-- add this
         onDragOver={(e) => {
           e.preventDefault();
           e.dataTransfer.dropEffect = 'copy';

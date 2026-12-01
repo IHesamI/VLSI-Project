@@ -1,3 +1,4 @@
+import { wait } from "./GateUtils";
 import type { Cell } from "./types";
 
 function findLast<T>(items: T[], predictor: (item: T) => boolean) {
@@ -38,25 +39,25 @@ function SGGain(currentNode: Cell, otherNodes: Cell[], targetPartition: number) 
 // #ff231f : TODO
 // #1fff31 : Complete
 
+//  Iterate to find best new cell
+// #1fff31 -find each node gain 
+// #1fff31 -traverse tree
+// #1fff31 -select a random node
+// #1fff31 -lock the node
+// #1fff31 -repeat to select partition 
 export async function seedGrowth(cells: Cell[], paritions_size = 4, onUpdate: (partitionedCell: Cell) => void) {
-    //  Iterate to find best new cell
-    // #1fff31 -find each node gain 
-    // #1fff31 -traverse tree
-    // #1fff31 -select a random node
-    // #1fff31 -lock the node
-    // #1fff31 -repeat to select partition 
-    console.table(cells)
     const paritioned_cells: Cell[] = []
     let current_partition_id = 1;
     let current_partition_size = 1;
-    let targetIndex = 2
+    let targetIndex = randomIntFromInterval(0, cells.length - 1);
     // randomIntFromInterval(0, cells.length - 1);
 
     cells[targetIndex].partition = current_partition_id;
     cells[targetIndex].locked = true;
     paritioned_cells.push(cells[targetIndex]);
+    onUpdate(cells[targetIndex]);
+    await wait(1500);
     cells.splice(targetIndex, 1);
-
     while (cells.length != paritions_size) {
         const cellsGain = []
         let max: number = -Infinity;
@@ -70,14 +71,12 @@ export async function seedGrowth(cells: Cell[], paritions_size = 4, onUpdate: (p
         targetIndex = findLastIndex(cellsGain, (item => item.gain == max));
         cells[targetIndex].partition = current_partition_id;
         cells[targetIndex].locked = true;
-        console.error(cells[targetIndex],);
-        console.table(cells)
         onUpdate(cells[targetIndex]);
         paritioned_cells.push(cells[targetIndex]);
-        await new Promise((resolve) => setTimeout(() => resolve(true), 500),);
         cells.splice(targetIndex, 1);
         current_partition_size++;
-
+        await wait(1500);
+        
         if (current_partition_size == paritions_size) {
             current_partition_size = 0;
             current_partition_id++;
@@ -88,6 +87,6 @@ export async function seedGrowth(cells: Cell[], paritions_size = 4, onUpdate: (p
         cell.locked = true;
         cell.partition = current_partition_id;
         onUpdate(cell);
-        await new Promise((resolve) => setTimeout(() => resolve(true), 500),)
+        await wait(500);
     }
 }

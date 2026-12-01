@@ -5,6 +5,7 @@ import { seedGrowth } from '../utils/seedGrowth';
 
 const SeedGrowthVisualizer = ({
     initialCells = [] as Cell[],
+    handleBackToCanvas,
     autoStart = true,
     stepDelay = 1000,
 }) => {
@@ -69,6 +70,13 @@ const SeedGrowthVisualizer = ({
             </div>
             <div className="sgv-controls">
                 <button
+                    className="sgv-button-2"
+                    onClick={handleBackToCanvas}
+                    disabled={isRunning}
+                >
+                    Back
+                </button>
+                <button
                     className="sgv-button"
                     onClick={runMockAlgorithm}
                     disabled={isRunning}
@@ -76,7 +84,7 @@ const SeedGrowthVisualizer = ({
                     {isRunning ? 'Running...' : 'Run Algorithm'}
                 </button>
             </div>
-        </div>
+        </div >
     );
 };
 

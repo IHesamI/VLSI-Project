@@ -9,14 +9,15 @@ import './styles/LogicPlayground.css';
 import { indexToLetters } from './utils/GateUtils';
 import type { Cell } from './utils/types';
 import SeedGrowthVisualizer from './component/Visualizer';
-import { getMockSG } from './mock/sgdata';
+import { evaluationData } from './mock/sgdata';
+// import { getMockSG } from './mock/sgdata';
 
 export default function App() {
   const [gates, setGates] = useState([]);
   const [wires, setWires] = useState([]);
   const [nextGateId, setNextGateId] = useState(1);
   const [selectedWireIndex, setSelectedWireIndex] = useState(-1);
-  const [seedData, setSeedData] = useState<Cell[] | null>(getMockSG());
+  const [seedData, setSeedData] = useState<Cell[] | null>(null);
 
   const evaluatedGates = useMemo(() => computeEvaluatedGates(gates, wires), [gates, wires]);
 
@@ -81,8 +82,22 @@ export default function App() {
   }, [selectedWireIndex, wires.length]);
 
   const handleVisualizer = () => {
-    const data =buildExportData(evaluatedGates, wires);
+    const data = buildExportData(evaluatedGates, wires);
+    setGates([]);
+    setWires([]);
+    setNextGateId(1)
+    setSelectedWireIndex(-1);
     setSeedData(data);
+  }
+  const handleDeleteGate = useCallback((gateId: number) => {
+    setGates((prev) => prev.filter((g) => g.id !== gateId));
+    setWires((prev) =>
+      prev.filter((w) => w.fromGateId !== gateId && w.toGateId !== gateId)
+    );
+    setSelectedWireIndex(-1);
+  }, []);
+  const handleBackToCanvas = () => {
+    setSeedData(null);
   }
 
   // const exportData = useMemo(
@@ -96,6 +111,7 @@ export default function App() {
         {
           seedData ?
             <SeedGrowthVisualizer
+            handleBackToCanvas={handleBackToCanvas}
               initialCells={seedData}
             />
             :
@@ -107,6 +123,7 @@ export default function App() {
                 selectedWireIndex={selectedWireIndex}
                 onSelectWire={setSelectedWireIndex}
                 onAddGate={handleAddGate}
+                onDeleteGate={handleDeleteGate}
                 onMoveGate={handleMoveGate}
                 onRenameGate={handleRenameGate}
                 onConnectWire={handleConnectWire}
