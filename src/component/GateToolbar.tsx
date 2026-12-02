@@ -1,10 +1,8 @@
-import React from 'react';
 
 const TOOLBAR_GATES = [
-  { type: 'AND', },
-  { type: 'OR', },
+  { type: 'NAND', },
   { type: 'NOT', },
-  { type: 'XOR', },
+  { type: 'NOR', },
 ];
 
 export default function GateToolbar({ onDragStartGate }) {

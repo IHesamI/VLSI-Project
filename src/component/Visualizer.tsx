@@ -1,19 +1,27 @@
 import { useState, useEffect, useRef } from 'react';
 
-import type { Cell } from '../utils/types';
+import type { Cell, Wire } from '../utils/types';
 import { seedGrowth } from '../utils/seedGrowth';
+import KLVisualizer from './KLDisplay';
+import { findNodeDV } from '../utils/KL';
+
+export const cloneCells = (cells: Cell[]) =>
+    cells.map((c) => ({ ...c, outNets: [...c.outNets], locked: false, partition: null }));
 
 const SeedGrowthVisualizer = ({
     initialCells = [] as Cell[],
     handleBackToCanvas,
-    autoStart = true,
-    stepDelay = 1000,
+    wires,
+}: {
+    wires: Wire[],
+    initialCells: Cell[],
+    handleBackToCanvas: () => void
 }) => {
-    const cloneCells = (cells: Cell[]) =>
-        cells.map((c) => ({ ...c, outNets: [...c.outNets], locked: false, partition: null }));
 
     const [cells, setCells] = useState<Cell[]>(() => cloneCells(initialCells));
     const [isRunning, setIsRunning] = useState(false);
+    const [klCells, setKlCells] = useState<Cell[] | null>(null);
+
     const intervalRef = useRef(null);
     const initialCellsRef = useRef(initialCells);
 
@@ -39,9 +47,15 @@ const SeedGrowthVisualizer = ({
         };
     }, []);
 
-    const runMockAlgorithm = () => {
-        seedGrowth([...initialCells], 4, partition);
+    const runMockAlgorithm = async () => {
+        let result = await seedGrowth([...initialCells], 4, partition);
+        result = result.map(item => ({ ...item, dv: findNodeDV(item, result) }));
+        setKlCells(result);
     };
+
+    if (klCells) {
+        return <KLVisualizer initialCells={klCells} />
+    }
 
     return (
         <div className="sgv-container">

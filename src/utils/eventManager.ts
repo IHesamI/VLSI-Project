@@ -1,23 +1,4 @@
-export const Events = {
-  // UI update events
-  UI_UPDATE_TEXT: 'ui:update:text',
-  UI_UPDATE_CLASS: 'ui:update:class',
-  UI_UPDATE_STYLE: 'ui:update:style',
-  UI_SHOW: 'ui:show',
-  UI_HIDE: 'ui:hide',
-  UI_TOGGLE: 'ui:toggle',
-
-  // Element change events
-  ELEMENT_CHANGE: 'element:change',
-  ELEMENT_ATTRIBUTE: 'element:attribute',
-  ELEMENT_REPLACE: 'element:replace',
-
-  // App/business events
-  USER_LOGIN: 'user:login',
-  USER_LOGOUT: 'user:logout',
-  DATA_LOADED: 'data:loaded',
-  NOTIFICATION: 'notification:show',
-};
+export type  Events = 'klMaxGSelected' | 'klPartitionChanged'|'kl_pair_created';
 
 class EventManager {
     listeners: any
@@ -48,7 +29,7 @@ class EventManager {
     /**
      * Subscribe once
      */
-    once(eventName: string, callback: any) {
+    once(eventName: Events, callback: any) {
         const wrapper = (...args: any) => {
             this.off(eventName, wrapper);
             callback(...args);
@@ -71,7 +52,7 @@ class EventManager {
      * @param {string} eventName
      * @param {*} payload
      */
-    emit(eventName: string, payload: any) {
+    emit(eventName: Events, payload: any) {
         const entry = { eventName, payload, timestamp: Date.now() };
         this.eventHistory.push(entry);
         if (this.debug) console.log('[EventManager] emit:', eventName, payload);
@@ -101,7 +82,7 @@ class EventManager {
 
     getHistory(eventName: string) {
         return eventName
-            ? this.eventHistory.filter((e:any) => e.eventName === eventName)
+            ? this.eventHistory.filter((e: any) => e.eventName === eventName)
             : [...this.eventHistory];
     }
 }

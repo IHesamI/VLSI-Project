@@ -11,7 +11,7 @@ export function indexToLetters(index: number): string {
   return result;
 }
 
-export let groupBy = function <T>(xs: T[], key: string): Record<any, T[]> {
+export let groupBy = function <T>(xs: T[], key: keyof T): Record<any, T[]> {
   return xs.reduce(function (rv, x) {
     (rv[x[key]] ??= []).push(x);
     return rv;

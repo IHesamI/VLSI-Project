@@ -7,19 +7,23 @@ import ExportModal from './component/ExportModal';
 import { computeEvaluatedGates, buildExportData } from './component/CircuitHelper';
 import './styles/LogicPlayground.css';
 import { indexToLetters } from './utils/GateUtils';
-import type { Cell } from './utils/types';
+import type { Cell, Wire } from './utils/types';
 import SeedGrowthVisualizer from './component/Visualizer';
-import { evaluationData } from './mock/sgdata';
-// import { getMockSG } from './mock/sgdata';
+import { evaluationData, getMockSG, getMockSG2 } from './mock/sgdata';
+import KLVisualizer from './component/KLDisplay';
+import { findNodeDV, klAlgorithm } from './utils/KL';
 
 export default function App() {
   const [gates, setGates] = useState([]);
-  const [wires, setWires] = useState([]);
+  const [wires, setWires] = useState<Wire[]>([]);
   const [nextGateId, setNextGateId] = useState(1);
   const [selectedWireIndex, setSelectedWireIndex] = useState(-1);
-  const [seedData, setSeedData] = useState<Cell[] | null>(null);
+  const [seedData, setSeedData] = useState<{
+    nodes: Cell[];
+    wires: Wire[];
+  } | null>(null);
 
-  const evaluatedGates = useMemo(() => computeEvaluatedGates(gates, wires), [gates, wires]);
+  const evaluatedGates = useMemo(() => evaluationData || computeEvaluatedGates(gates, wires), [gates, wires]);
 
   const handleAddGate = useCallback(
     (type, x, y) => {
@@ -105,14 +109,25 @@ export default function App() {
   //   [isExportOpen, evaluatedGates, wires]
   // );
 
+
   return (
     <div className="logic-page">
+      {/* <div className='app'>
+        {<KLVisualizer initialCells={(() => {
+          return getMockSG2().map(item => ({
+            ...item,
+            dv: findNodeDV(item, getMockSG2()),
+          }))
+        })()} />}
+      </div>
+       */}
       <div className="app">
         {
           seedData ?
             <SeedGrowthVisualizer
-            handleBackToCanvas={handleBackToCanvas}
-              initialCells={seedData}
+              handleBackToCanvas={handleBackToCanvas}
+              initialCells={seedData.nodes}
+              wires={seedData.wires}
             />
             :
             <>
@@ -136,7 +151,6 @@ export default function App() {
               />
             </>}
       </div>
-
       {/* <ExportModal
         isOpen={isExportOpen}
         data={exportData}

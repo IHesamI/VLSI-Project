@@ -1,8 +1,7 @@
 import { groupBy } from "../utils/GateUtils";
-import type { Cell } from "../utils/types";
+import type { Cell, Wire } from "../utils/types";
 
-export const GATE_TYPES = ['AND', 'OR', 'NOT', 'XOR'];
-
+export const GATE_TYPES = ['NAND', 'NOT', 'NOR'];
 export const GATE_WIDTH = 100;
 export const GATE_HEIGHT = 64;
 export const INPUT_RADIUS = 7;
@@ -10,12 +9,21 @@ export const OUTPUT_RADIUS = 8;
 export const PORT_SPACING = 18;
 
 export const GATE_COLORS = {
-    AND: '#89b4fa',
-    OR: '#a6e3a1',
+    NAND: '#89b4fa',
     NOT: '#f9e2af',
-    XOR: '#f5c2e7',
+    NOR: '#a6e3a1',
 };
 
+function findGateArea(type: keyof typeof GATE_COLORS) {
+    switch (type) {
+        case 'NAND':
+            return 3;
+        case 'NOR':
+            return 3;
+        case 'NOT':
+            return 1;
+    }
+}
 export function getGateInputsCount(type) {
     return type === 'NOT' ? 1 : 2;
 }
@@ -78,12 +86,7 @@ export function computeEvaluatedGates(gates, wires) {
     }));
 }
 
-export function buildExportData(evaluatedGates, wires: {
-    "fromGateId": number;
-    "fromOutputIndex": number;
-    "toGateId": number;
-    "toInputIndex": number;
-}[]) {
+export function buildExportData(evaluatedGates: any, wires: Wire[]) {
     const netsByWire = new Map();
     evaluatedGates.forEach((g) => {
         const key = `${g.id}:out`;
@@ -131,22 +134,28 @@ export function buildExportData(evaluatedGates, wires: {
             name: g.name || 'g' + g.id,
             type: g.type,
             value: g.outputValue,
+            wires: wires.filter(item => item.fromGateId == g.id || item.toGateId == g.id),
             position: { x: Math.round(g.x), y: Math.round(g.y) },
             inputs: inputNets,
             outputs: [outNetName],
-            nets: Object.entries(nets).filter(item => item[1].has(g.id)).map(item => item[0])
-
+            nets: Object.entries(nets).filter(item => item[1].has(g.id)).map(item => item[0]),
+            area: findGateArea(g.type),
         };
     });
-  
-    return nodes.map((item: any) => {
-        return {
-            id:item.id,
-            name: item.name,
-            locked: false,
-            outNets: item.nets,
-            partition: null,
-        } as Cell;
-    }) as Cell[];
+    return {
+        nodes: nodes.map((item: any) => {
+            return {
+                id: item.id,
+                type: item.type,
+                area:item.area,
+                wires: item.wires,
+                name: item.name,
+                locked: false,
+                outNets: item.nets,
+                partition: null,
+            } as Cell;
+        }) as Cell[],
+        wires,
+    }
 
 }

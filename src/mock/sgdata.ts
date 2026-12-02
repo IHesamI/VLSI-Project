@@ -1,14 +1,29 @@
-import type { Cell } from "../utils/types";
+import type { Cell, Wire } from "../utils/types";
+import { partitionedNodes } from "./test.ts";
 
-const nodes =[
+const nodes = [
     {
         "id": 1,
         "name": "A",
-        "type": "AND",
+        "type": "NAND",
         "value": false,
+        "wires": [
+            {
+                "fromGateId": 1,
+                "fromOutputIndex": 0,
+                "toGateId": 3,
+                "toInputIndex": 0
+            },
+            {
+                "fromGateId": 1,
+                "fromOutputIndex": 0,
+                "toGateId": 5,
+                "toInputIndex": 0
+            }
+        ],
         "position": {
-            "x": 327,
-            "y": 61
+            "x": 398,
+            "y": 34
         },
         "inputs": [
             null,
@@ -26,9 +41,23 @@ const nodes =[
         "name": "B",
         "type": "NOT",
         "value": true,
+        "wires": [
+            {
+                "fromGateId": 2,
+                "fromOutputIndex": 0,
+                "toGateId": 3,
+                "toInputIndex": 1
+            },
+            {
+                "fromGateId": 2,
+                "fromOutputIndex": 0,
+                "toGateId": 4,
+                "toInputIndex": 0
+            }
+        ],
         "position": {
-            "x": 298,
-            "y": 269
+            "x": 386,
+            "y": 312
         },
         "inputs": [
             null
@@ -43,11 +72,37 @@ const nodes =[
     {
         "id": 3,
         "name": "C",
-        "type": "XOR",
+        "type": "NOR",
         "value": true,
+        "wires": [
+            {
+                "fromGateId": 1,
+                "fromOutputIndex": 0,
+                "toGateId": 3,
+                "toInputIndex": 0
+            },
+            {
+                "fromGateId": 3,
+                "fromOutputIndex": 0,
+                "toGateId": 5,
+                "toInputIndex": 1
+            },
+            {
+                "fromGateId": 2,
+                "fromOutputIndex": 0,
+                "toGateId": 3,
+                "toInputIndex": 1
+            },
+            {
+                "fromGateId": 3,
+                "fromOutputIndex": 0,
+                "toGateId": 6,
+                "toInputIndex": 0
+            }
+        ],
         "position": {
-            "x": 684,
-            "y": 143
+            "x": 727,
+            "y": 150
         },
         "inputs": [
             "A.out",
@@ -65,11 +120,25 @@ const nodes =[
     {
         "id": 4,
         "name": "D",
-        "type": "XOR",
+        "type": "NOR",
         "value": true,
+        "wires": [
+            {
+                "fromGateId": 2,
+                "fromOutputIndex": 0,
+                "toGateId": 4,
+                "toInputIndex": 0
+            },
+            {
+                "fromGateId": 4,
+                "fromOutputIndex": 0,
+                "toGateId": 6,
+                "toInputIndex": 1
+            }
+        ],
         "position": {
-            "x": 677,
-            "y": 383
+            "x": 778,
+            "y": 372
         },
         "inputs": [
             "B.out",
@@ -86,11 +155,31 @@ const nodes =[
     {
         "id": 5,
         "name": "E",
-        "type": "AND",
-        "value": false,
+        "type": "NOR",
+        "value": true,
+        "wires": [
+            {
+                "fromGateId": 1,
+                "fromOutputIndex": 0,
+                "toGateId": 5,
+                "toInputIndex": 0
+            },
+            {
+                "fromGateId": 3,
+                "fromOutputIndex": 0,
+                "toGateId": 5,
+                "toInputIndex": 1
+            },
+            {
+                "fromGateId": 5,
+                "fromOutputIndex": 0,
+                "toGateId": 7,
+                "toInputIndex": 0
+            }
+        ],
         "position": {
-            "x": 992,
-            "y": 47
+            "x": 1062,
+            "y": 67
         },
         "inputs": [
             "A.out",
@@ -108,11 +197,37 @@ const nodes =[
     {
         "id": 6,
         "name": "F",
-        "type": "AND",
-        "value": true,
+        "type": "NOR",
+        "value": false,
+        "wires": [
+            {
+                "fromGateId": 3,
+                "fromOutputIndex": 0,
+                "toGateId": 6,
+                "toInputIndex": 0
+            },
+            {
+                "fromGateId": 4,
+                "fromOutputIndex": 0,
+                "toGateId": 6,
+                "toInputIndex": 1
+            },
+            {
+                "fromGateId": 6,
+                "fromOutputIndex": 0,
+                "toGateId": 7,
+                "toInputIndex": 1
+            },
+            {
+                "fromGateId": 6,
+                "fromOutputIndex": 0,
+                "toGateId": 8,
+                "toInputIndex": 0
+            }
+        ],
         "position": {
-            "x": 1091,
-            "y": 234
+            "x": 1075,
+            "y": 345
         },
         "inputs": [
             "C.out",
@@ -130,11 +245,25 @@ const nodes =[
     {
         "id": 7,
         "name": "G",
-        "type": "XOR",
+        "type": "NOR",
         "value": true,
+        "wires": [
+            {
+                "fromGateId": 6,
+                "fromOutputIndex": 0,
+                "toGateId": 7,
+                "toInputIndex": 1
+            },
+            {
+                "fromGateId": 5,
+                "fromOutputIndex": 0,
+                "toGateId": 7,
+                "toInputIndex": 0
+            }
+        ],
         "position": {
-            "x": 1457,
-            "y": 61
+            "x": 1429,
+            "y": 194
         },
         "inputs": [
             "E.out",
@@ -152,10 +281,18 @@ const nodes =[
         "id": 8,
         "name": "H",
         "type": "NOT",
-        "value": false,
+        "value": true,
+        "wires": [
+            {
+                "fromGateId": 6,
+                "fromOutputIndex": 0,
+                "toGateId": 8,
+                "toInputIndex": 0
+            }
+        ],
         "position": {
-            "x": 1464,
-            "y": 370
+            "x": 1426,
+            "y": 375
         },
         "inputs": [
             "F.out"
@@ -168,11 +305,11 @@ const nodes =[
         ]
     }
 ]
-export const evaluationData =[
+export const evaluationData = [
     {
         "id": 1,
         "name": "A",
-        "type": "AND",
+        "type": "NAND",
         "x": 398.42105263157896,
         "y": 33.796875,
         "outputValue": false
@@ -188,7 +325,7 @@ export const evaluationData =[
     {
         "id": 3,
         "name": "C",
-        "type": "XOR",
+        "type": "NOR",
         "x": 726.8421052631579,
         "y": 149.796875,
         "outputValue": true
@@ -196,7 +333,7 @@ export const evaluationData =[
     {
         "id": 4,
         "name": "D",
-        "type": "XOR",
+        "type": "NOR",
         "x": 778.421052631579,
         "y": 371.796875,
         "outputValue": true
@@ -204,7 +341,7 @@ export const evaluationData =[
     {
         "id": 5,
         "name": "E",
-        "type": "XOR",
+        "type": "NAND",
         "x": 1061.5789473684213,
         "y": 66.796875,
         "outputValue": true
@@ -212,7 +349,7 @@ export const evaluationData =[
     {
         "id": 6,
         "name": "F",
-        "type": "XOR",
+        "type": "NAND",
         "x": 1075.263157894737,
         "y": 344.796875,
         "outputValue": false
@@ -220,7 +357,7 @@ export const evaluationData =[
     {
         "id": 7,
         "name": "G",
-        "type": "XOR",
+        "type": "NOR",
         "x": 1428.9473684210525,
         "y": 193.796875,
         "outputValue": true
@@ -235,14 +372,19 @@ export const evaluationData =[
     }
 ]
 
-export function getMockSG(){
-        return nodes.map((item: any) => {
+export function getMockSG() {
+    return nodes.map((item: any) => {
         return {
-            id:item.id,
+            id: item.id,
             name: item.name,
+            wires:item.wires,
             locked: false,
             outNets: item.nets,
             partition: null,
         } as Cell;
     }) as Cell[];
+}
+
+export function getMockSG2() {
+    return partitionedNodes as Cell[];
 }
