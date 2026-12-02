@@ -3,15 +3,12 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import GateToolbar from './component/GateToolbar';
 import CircuitCanvas from './component/CircuitCanvas';
 import StatusBar from './component/StatusBar';
-import ExportModal from './component/ExportModal';
 import { computeEvaluatedGates, buildExportData } from './component/CircuitHelper';
 import './styles/LogicPlayground.css';
 import { indexToLetters } from './utils/GateUtils';
 import type { Cell, Wire } from './utils/types';
 import SeedGrowthVisualizer from './component/Visualizer';
-import { evaluationData, getMockSG, getMockSG2 } from './mock/sgdata';
-import KLVisualizer from './component/KLDisplay';
-import { findNodeDV, klAlgorithm } from './utils/KL';
+import { evaluationData } from './mock/sgdata';
 
 export default function App() {
   const [gates, setGates] = useState([]);
@@ -23,7 +20,7 @@ export default function App() {
     wires: Wire[];
   } | null>(null);
 
-  const evaluatedGates = useMemo(() => evaluationData || computeEvaluatedGates(gates, wires), [gates, wires]);
+  const evaluatedGates = useMemo(() => computeEvaluatedGates(gates, wires), [gates, wires]);
 
   const handleAddGate = useCallback(
     (type, x, y) => {
