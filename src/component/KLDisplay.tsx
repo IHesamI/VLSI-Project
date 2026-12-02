@@ -27,7 +27,7 @@ import {
 
 import { eventManager } from "../utils/eventManager.ts";
 import type { Cell } from "../utils/types.ts";
-import { klAlgorithm, onlyUnique } from "../utils/KL.ts";
+import { findUniquePartitoins, klAlgorithm, onlyUnique } from "../utils/KL.ts";
 
 type pairData = { deltaG: number, node: Cell, node2: Cell };
 const KLVisualizer = ({ initialCells = [], }: {
@@ -99,7 +99,7 @@ const KLVisualizer = ({ initialCells = [], }: {
     }, [eventManager]);
 
 
-    const uniquePartitions = useMemo(() => cells.map(item => item.partition).filter(onlyUnique), []);
+    const uniquePartitions = useMemo(() => findUniquePartitoins(cells), []);
 
     const partition0 = useMemo(
         () => cells.filter((c) => c.partition === uniquePartitions[0]),

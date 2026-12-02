@@ -1,10 +1,14 @@
-import { eventManager } from "./eventManager";
-import { wait } from "./GateUtils";
+import { eventManager } from "./eventManager.ts";
+import { wait } from "./GateUtils.ts";
 import type { Cell } from "./types";
 
 
 export function onlyUnique(value: any, index: number, array: any[]) {
     return array.indexOf(value) === index;
+}
+
+export function findUniquePartitoins(cells: Cell[]){
+    return cells.map(item => item.partition).filter(onlyUnique) as number[]
 }
 
 function findNodePartitionById(nodeId: number, nodes: Cell[]) {
