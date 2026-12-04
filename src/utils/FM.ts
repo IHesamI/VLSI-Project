@@ -88,7 +88,7 @@ export async function FM_algorithm(cells: Cell[], r: number = 0.375,
         }
         await wait(1500);
         onGainUpdate(gain);
-        records.push({ gain, currentCells: cells.map(item => ({ ...item })) })
+        records.push({ gain, currentCells: cells.map(item => ({ ...item, })) })
     }
     ;
     return records.reduce((prev, current) => prev.gain >= current.gain ? prev : current, records[0]).currentCells;

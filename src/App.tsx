@@ -107,68 +107,59 @@ export default function App() {
   //   [isExportOpen, evaluatedGates, wires]
   // );
 
-  return (
-    <div className="logic-page">
-      <div className='app'>
-        <FMPartitionViewer
-          initialCells={[
-            {
-              id: 1,
-              name: 1,
-              outNets: [1, 2, 3, 4],
-              partition: 1,
-              area: 2,
-              wires: [],
-            },
-            {
-              wires: [],
-              id: 2,
-              name: 2,
-              outNets: [1, 2],
-              partition: 1,
-              area: 4,
-            },
-            {
-              wires: [],
-              id: 3,
-              name: 3,
-              outNets: [2, 5],
-              partition: 2,
-              area: 1,
-            },
-            {
-              wires: [],
-              id: 4,
-              name: 4,
-              outNets: [3, 5],
-              partition: 2,
-              area: 4,
-            },
-            {
-              wires: [],
-              id: 5,
-              name: 5,
-              outNets: [4],
-              partition: 2,
-              area: 5,
-            },
-          ]}
-        />
-      </div>
-    </div>)
+  // return (
+  //   <div className="logic-page">
+  //     <div className='app'>
+  //       <FMPartitionViewer
+  //         initialCells={[
+  //           {
+  //             id: 1,
+  //             name: 1,
+  //             outNets: [1, 2, 3, 4],
+  //             partition: 1,
+  //             area: 2,
+  //             wires: [],
+  //           },
+  //           {
+  //             wires: [],
+  //             id: 2,
+  //             name: 2,
+  //             outNets: [1, 2],
+  //             partition: 1,
+  //             area: 4,
+  //           },
+  //           {
+  //             wires: [],
+  //             id: 3,
+  //             name: 3,
+  //             outNets: [2, 5],
+  //             partition: 2,
+  //             area: 1,
+  //           },
+  //           {
+  //             wires: [],
+  //             id: 4,
+  //             name: 4,
+  //             outNets: [3, 5],
+  //             partition: 2,
+  //             area: 4,
+  //           },
+  //           {
+  //             wires: [],
+  //             id: 5,
+  //             name: 5,
+  //             outNets: [4],
+  //             partition: 2,
+  //             area: 5,
+  //           },
+  //         ]}
+  //       />
+  //     </div>
+  //   </div>)
 
 
   return (
     <div className="logic-page">
-      {/* <div className='app'>
-        {<KLVisualizer initialCells={(() => {
-          return getMockSG2().map(item => ({
-            ...item,
-            dv: findNodeDV(item, getMockSG2()),
-          }))
-        })()} />}
-      </div>
-       */}
       <div className="app">
         {
           seedData ?
