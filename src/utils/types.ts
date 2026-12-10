@@ -9,6 +9,8 @@ export type Cell = {
     fixed?: boolean,
     area: number,
     type: 'NAND' | 'OR' | 'NOR',
+    x?: number;
+    y?: number;
 }
 
 export type Wire = {
@@ -16,4 +18,17 @@ export type Wire = {
     fromOutputIndex: number;
     toGateId: number;
     toInputIndex: number;
+};
+
+export type Gate = {
+    "id": number;
+    "name": string;
+    "type": 'NAND' | 'OR' | 'NOR',
+    "x": number;
+    "y": number;
+}
+
+export type localItems = {
+    wires: Wire[];
+    gates: Gate[];
 };

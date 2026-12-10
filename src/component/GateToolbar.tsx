@@ -5,8 +5,10 @@ const TOOLBAR_GATES = [
   { type: 'NOR', },
 ];
 
-export default function GateToolbar({ onDragStartGate }) {
-  const handleDragStart = (e, type) => {
+export default function GateToolbar({ onDragStartGate }:{
+  onDragStartGate?:(type:any)=>void;
+}) {
+  const handleDragStart = (e:any, type:any) => {
     e.dataTransfer.setData('text/plain', type);
     e.dataTransfer.effectAllowed = 'copy';
     onDragStartGate?.(type);
@@ -14,7 +16,7 @@ export default function GateToolbar({ onDragStartGate }) {
 
   return (
     <div className="toolbar">
-      {TOOLBAR_GATES.map(({ type, icon }) => (
+      {TOOLBAR_GATES.map(({ type }) => (
         <div
           key={type}
           className="gate-btn"

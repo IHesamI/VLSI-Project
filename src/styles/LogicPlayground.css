@@ -157,10 +157,22 @@ canvas {
   border: 1px solid #ffb3c1;
 }
 
-.btn-export {
+.btn-visualize {
   background: #a6e3a1;
   color: #1e1e2f;
   border: 1px solid #c5f0c0;
+}
+
+.btn-import {
+  background: #e3d4a1;
+  color: #1e1e2f;
+  border: 1px solid #f0e3c0;
+}
+
+.btn-export {
+  background: #a1abe3;
+  color: #1e1e2f;
+  border: 1px solid #c0e2f0;
 }
 
 .hint {
@@ -563,4 +575,48 @@ canvas {
 
 .sgv-muted {
     color: #999;
+}
+
+.btn-save {
+    background-color: #ffba59;
+    color: #000000;
+    border: 1px solid #ffffff;
+}
+
+.btn-save:hover {
+    border: 1px solid #1555c0;
+}
+.btn-example {
+    background-color: #ffffff;
+    color: #000000;
+}
+.examples-list{
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.example-item{
+  position: relative;
+
+}
+.example-item span {
+  position: absolute;
+  border: 1px solid #1565c0;
+  background-color: white;
+  cursor: pointer;
+  border-radius: 999px;
+  top: 0;
+  right: 0; 
+  padding:5px ;
+  font-size: 6px;
+}
+
+.btn-example:hover {
+  opacity: 0.5;
+}
+
+.examples-list span:hover {
+  background-color: black;
+  z-index: 10;
 }

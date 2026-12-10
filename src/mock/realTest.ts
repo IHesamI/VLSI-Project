@@ -1,4 +1,9 @@
-export const realTest = {
+import type { Gate, Wire } from "../utils/types"
+
+export const realTest: {
+    nodes: Gate[],
+    wires: Wire[],
+} = {
     "nodes": [
         {
             "id": 1,

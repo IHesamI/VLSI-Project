@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import { useRef, useEffect, useState, useCallback } from 'react';
 import {
   GATE_TYPES,
   GATE_WIDTH,
@@ -9,6 +9,7 @@ import {
   getInputPositions,
   getOutputPosition,
 } from './CircuitHelper';
+import type { Gate, Wire } from '../utils/types';
 
 const CANVAS_WIDTH = window.screen.width;
 const CANVAS_HEIGHT = 560;
@@ -23,8 +24,20 @@ export default function CircuitCanvas({
   onRenameGate,
   onConnectWire,
   onClearSelection,
+  onDeleteGate,
+}: {
+  gates: Gate[],
+  wires: Wire[],
+  selectedWireIndex: any,
+  onSelectWire: any,
+  onAddGate: any,
+  onMoveGate: any,
+  onRenameGate: any,
+  onConnectWire: any,
+  onClearSelection: any,
+  onDeleteGate: any,
 }) {
-  const canvasRef = useRef(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const [selectedOutput, setSelectedOutput] = useState(null);
   const [hoveredGateId, setHoveredGateId] = useState(null);
@@ -34,7 +47,7 @@ export default function CircuitCanvas({
 
   const dragOffsetRef = useRef({ x: 0, y: 0 });
 
-  const getCanvasCoords = (e) => {
+  const getCanvasCoords = (e: any) => {
     const canvas = canvasRef.current! as HTMLCanvasElement;
     const rect = canvas.getBoundingClientRect();
     return {
@@ -44,7 +57,7 @@ export default function CircuitCanvas({
   };
 
   const findGateAt = useCallback(
-    (x, y) => {
+    (x: number, y: number) => {
       for (let i = gates.length - 1; i >= 0; i--) {
         const g = gates[i];
         if (x >= g.x && x <= g.x + GATE_WIDTH && y >= g.y && y <= g.y + GATE_HEIGHT) {
@@ -57,7 +70,7 @@ export default function CircuitCanvas({
   );
 
   const findInputPortAt = useCallback(
-    (x, y) => {
+    (x: number, y: number) => {
       for (let i = gates.length - 1; i >= 0; i--) {
         const gate = gates[i];
         const inputs = getInputPositions(gate);
@@ -76,7 +89,7 @@ export default function CircuitCanvas({
   );
 
   const findOutputPortAt = useCallback(
-    (x, y) => {
+    (x: number, y: number) => {
       for (let i = gates.length - 1; i >= 0; i--) {
         const gate = gates[i];
         const pos = getOutputPosition(gate);
@@ -92,7 +105,7 @@ export default function CircuitCanvas({
   );
 
   const findWireAt = useCallback(
-    (x, y) => {
+    (x: number, y: number) => {
       for (let i = wires.length - 1; i >= 0; i--) {
         const w = wires[i];
         const fromGate = gates.find((g) => g.id === w.fromGateId);
@@ -139,8 +152,8 @@ export default function CircuitCanvas({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const ctx = canvas!.getContext('2d')!;
+    ctx.clearRect(0, 0, canvas!.width, canvas!.height);
 
     // Draw wires
     wires.forEach((wire, idx) => {
@@ -394,6 +407,27 @@ export default function CircuitCanvas({
     setHoveredInputIndex(null);
   };
 
+  const handleContextMenu = (e: any) => {
+    e.preventDefault();
+    const { x: mouseX, y: mouseY } = getCanvasCoords(e);
+    const gate = findGateAt(mouseX, mouseY);
+    if (!gate) return;
+
+    const connectedWires = wires.filter(
+      (w) => w.fromGateId === gate.id || w.toGateId === gate.id
+    );
+    const msg =
+      connectedWires.length > 0
+        ? `Delete gate "${gate.name || 'g' + gate.id}" and its ${connectedWires.length} connected wire(s)?`
+        : `Delete gate "${gate.name || 'g' + gate.id}"?`;
+
+    if (window.confirm(msg)) {
+      // Clear any in-progress connection originating from this gate
+      if (selectedOutput?.gateId === gate.id) setSelectedOutput(null);
+      onDeleteGate(gate.id);
+    }
+  };
+
   const handleDoubleClick = (e) => {
     const { x: mouseX, y: mouseY } = getCanvasCoords(e);
     const gate = findGateAt(mouseX, mouseY);
@@ -407,7 +441,7 @@ export default function CircuitCanvas({
     e.preventDefault();
   };
 
-  const handleDrop = (e) => {
+  const handleDrop = (e: any) => {
     e.preventDefault();
     const type = e.dataTransfer.getData('text/plain');
     if (!GATE_TYPES.includes(type)) return;
@@ -426,12 +460,13 @@ export default function CircuitCanvas({
         ref={canvasRef}
         width={CANVAS_WIDTH}
         height={CANVAS_HEIGHT}
-        style={{ cursor,flex:'1' }}
+        style={{ cursor, flex: '1' }}
         onMouseMove={handleMouseMove}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
         onMouseLeave={handleMouseLeave}
         onDoubleClick={handleDoubleClick}
+        onContextMenu={handleContextMenu}   // <-- add this
         onDragOver={(e) => {
           e.preventDefault();
           e.dataTransfer.dropEffect = 'copy';
