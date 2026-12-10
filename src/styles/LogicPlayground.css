@@ -265,7 +265,7 @@ canvas {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   min-height: 100%;
   font-family: Arial, sans-serif;
   background-color:  #1e1e2f;
@@ -457,4 +457,110 @@ canvas {
 
 .sgv-wire small {
     opacity: 0.6;
+}
+
+/* Gains table */
+.sgv-gains-section {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f8f9fb;
+    border: 1px solid #e2e5ea;
+}
+
+.sgv-gains-title {
+    margin: 0 0 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.sgv-gains-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.sgv-gains-table th,
+.sgv-gains-table td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e2e5ea;
+}
+
+.sgv-gains-table th {
+    font-weight: 600;
+    color: #555;
+    background: #eef1f5;
+}
+
+.sgv-gains-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.sgv-gains-cell-name {
+    font-family: monospace;
+    font-weight: 600;
+}
+
+/* Round gain badge */
+.sgv-gain-round {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 6px;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: #e2e5ea;
+    color: #444;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.sgv-gain-round:hover {
+    transform: scale(1.1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.sgv-gain-round--positive {
+    background: #d4f5dd;
+    color: #1a7f3c;
+}
+
+.sgv-gain-round--negative {
+    background: #fde0e0;
+    color: #b42318;
+}
+
+/* Partition badge */
+.sgv-partition-badge {
+    display: inline-block;
+    min-width: 22px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #e2e5ea;
+    color: #444;
+}
+
+.sgv-continue-button {
+    background: #b3ff39;
+    color: #000000;
+}
+
+.sgv-partition-badge-0 {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.sgv-partition-badge-1 {
+    background: #fce7f3;
+    color: #9d174d;
+}
+
+.sgv-muted {
+    color: #999;
 }

@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "dev-test": "VITE_MOCK_TEST=true vite",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

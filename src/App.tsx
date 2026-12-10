@@ -1,4 +1,3 @@
-// src/App.jsx
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import GateToolbar from './component/GateToolbar';
 import CircuitCanvas from './component/CircuitCanvas';
@@ -7,9 +6,10 @@ import { computeEvaluatedGates, buildExportData } from './component/CircuitHelpe
 import './styles/LogicPlayground.css';
 import { indexToLetters } from './utils/GateUtils';
 import type { Cell, Wire } from './utils/types';
-import SeedGrowthVisualizer from './component/Visualizer';
-import { evaluationData } from './mock/sgdata';
-import FMPartitionViewer from './component/FMPartition';
+import SeedGrowthVisualizer from './component/SeedGrowthVisualizer';
+// import { evaluationData } from './mock/sgdata';
+// import FMPartitionViewer from './component/FMPartition';
+import { realTest } from './mock/realTest';
 
 export default function App() {
   const [gates, setGates] = useState([]);
@@ -19,7 +19,7 @@ export default function App() {
   const [seedData, setSeedData] = useState<{
     nodes: Cell[];
     wires: Wire[];
-  } | null>(null);
+  } | null>(import.meta.env.VITE_MOCK_TEST ? realTest : null);
 
   const evaluatedGates = useMemo(() => computeEvaluatedGates(gates, wires), [gates, wires]);
 
@@ -101,61 +101,6 @@ export default function App() {
   const handleBackToCanvas = () => {
     setSeedData(null);
   }
-
-  // const exportData = useMemo(
-  //   () => (isExportOpen ? buildExportData(evaluatedGates, wires) : null),
-  //   [isExportOpen, evaluatedGates, wires]
-  // );
-
-  // return (
-  //   <div className="logic-page">
-  //     <div className='app'>
-  //       <FMPartitionViewer
-  //         initialCells={[
-  //           {
-  //             id: 1,
-  //             name: 1,
-  //             outNets: [1, 2, 3, 4],
-  //             partition: 1,
-  //             area: 2,
-  //             wires: [],
-  //           },
-  //           {
-  //             wires: [],
-  //             id: 2,
-  //             name: 2,
-  //             outNets: [1, 2],
-  //             partition: 1,
-  //             area: 4,
-  //           },
-  //           {
-  //             wires: [],
-  //             id: 3,
-  //             name: 3,
-  //             outNets: [2, 5],
-  //             partition: 2,
-  //             area: 1,
-  //           },
-  //           {
-  //             wires: [],
-  //             id: 4,
-  //             name: 4,
-  //             outNets: [3, 5],
-  //             partition: 2,
-  //             area: 4,
-  //           },
-  //           {
-  //             wires: [],
-  //             id: 5,
-  //             name: 5,
-  //             outNets: [4],
-  //             partition: 2,
-  //             area: 5,
-  //           },
-  //         ]}
-  //       />
-  //     </div>
-  //   </div>)
 
 
   return (
