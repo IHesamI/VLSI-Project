@@ -247,7 +247,8 @@ export default function CircuitCanvas({
       ctx.fillStyle = '#1e1e2f';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(gate.type, gate.x + GATE_WIDTH / 2, gate.y + GATE_HEIGHT / 2 - 8);
+      const label = gate.type === 'VDD' ? '1' : gate.type;
+      ctx.fillText(label, gate.x + GATE_WIDTH / 2, gate.y + GATE_HEIGHT / 2 - 8);
 
       ctx.font = '11px "Segoe UI", monospace';
       ctx.fillText(

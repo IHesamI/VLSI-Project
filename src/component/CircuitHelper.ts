@@ -1,7 +1,7 @@
 import { groupBy } from "../utils/GateUtils";
-import type { Cell, Wire } from "../utils/types";
+import type { Cell, Gate, gate_types, Wire } from "../utils/types";
 
-export const GATE_TYPES = ['NAND', 'NOT', 'NOR'];
+export const GATE_TYPES = ['NAND', 'NOT', 'NOR', 'AND', 'OR', 'XOR', 'VDD'];
 export const GATE_WIDTH = 100;
 export const GATE_HEIGHT = 64;
 export const INPUT_RADIUS = 7;
@@ -9,26 +9,47 @@ export const OUTPUT_RADIUS = 8;
 export const PORT_SPACING = 18;
 
 export const GATE_COLORS = {
-    NAND: '#89b4fa',
+    NAND:'#89b4fa',
     NOT: '#f9e2af',
     NOR: '#a6e3a1',
+    AND: '#cba6f7',
+    OR:  '#fab387',
+    XOR: '#f38ba8',
+    VDD: '#94e2d5',
 };
 
 function findGateArea(type: keyof typeof GATE_COLORS) {
     switch (type) {
         case 'NAND':
-            return 3;
         case 'NOR':
+        case 'AND':
+        case 'OR':
+        case 'XOR':
             return 3;
         case 'NOT':
+        case 'VDD':
             return 1;
     }
 }
-export function getGateInputsCount(type) {
-    return type === 'NOT' ? 1 : 2;
+
+export function getGateInputsCount(type: gate_types) {
+    switch (type) {
+        case 'NOT':
+            return 1;
+        case 'VDD':
+            return 0;
+        case 'NAND':
+        case 'NOR':
+        case 'AND':
+        case 'OR':
+        case 'XOR':
+            return 2;
+        default:
+            return 2;
+    }
 }
 
-export function getInputPositions(gate) {
+export function getInputPositions(gate: Gate) {
     const count = getGateInputsCount(gate.type);
     const positions = [];
     const startY = gate.y + GATE_HEIGHT / 2 - ((count - 1) * PORT_SPACING) / 2;
@@ -41,16 +62,19 @@ export function getInputPositions(gate) {
     return positions;
 }
 
-export function getOutputPosition(gate) {
+export function getOutputPosition(gate: Gate) {
     return {
         x: gate.x + GATE_WIDTH,
         y: gate.y + GATE_HEIGHT / 2,
     };
 }
 
-export function evaluateGate(gate, gates, wires, visited = new Set()) {
+export function evaluateGate(gate:Gate, gates:Gate[], wires:Wire[], visited = new Set()):boolean {
     if (visited.has(gate.id)) return false; // guard against feedback loops
     visited.add(gate.id);
+
+    // VDD is a constant source, always true
+    if (gate.type === 'VDD') return true;
 
     const count = getGateInputsCount(gate.type);
     const inputs = [];
@@ -68,8 +92,12 @@ export function evaluateGate(gate, gates, wires, visited = new Set()) {
     switch (gate.type) {
         case 'AND':
             return inputs.every((v) => v === true);
+        case 'NAND':
+            return !inputs.every((v) => v === true);
         case 'OR':
             return inputs.some((v) => v === true);
+        case 'NOR':
+            return !inputs.some((v) => v === true);
         case 'NOT':
             return !inputs[0];
         case 'XOR':
@@ -79,16 +107,16 @@ export function evaluateGate(gate, gates, wires, visited = new Set()) {
     }
 }
 
-export function computeEvaluatedGates(gates, wires) {
+export function computeEvaluatedGates(gates: Gate[], wires: Wire[]) {
     return gates.map((g) => ({
         ...g,
         outputValue: evaluateGate(g, gates, wires),
     }));
 }
 
-export function buildExportData(evaluatedGates: any, wires: Wire[]) {
+export function buildExportData(evaluatedGates: Gate[], wires: Wire[]) {
     const netsByWire = new Map();
-    evaluatedGates.forEach((g) => {
+    evaluatedGates.forEach((g:Gate) => {
         const key = `${g.id}:out`;
         netsByWire.set(key, `${g.name || 'g' + g.id}.out`);
     });
@@ -104,7 +132,7 @@ export function buildExportData(evaluatedGates: any, wires: Wire[]) {
 
     const nets = Object.fromEntries(Object
         .entries(groupBy(wires, 'fromGateId'))
-        .map(([key, value], index) => {
+        .map(([, value], index) => {
             const uniqueValues = new Set([
                 value[0].fromGateId,
                 ...value.map(item => item.toGateId)]);
@@ -133,7 +161,7 @@ export function buildExportData(evaluatedGates: any, wires: Wire[]) {
             id: g.id,
             name: g.name || 'g' + g.id,
             type: g.type,
-            value: g.outputValue,
+            value: (g as any).outputValue,
             wires: wires.filter(item => item.fromGateId == g.id || item.toGateId == g.id),
             position: { x: Math.round(g.x), y: Math.round(g.y) },
             inputs: inputNets,
@@ -147,7 +175,7 @@ export function buildExportData(evaluatedGates: any, wires: Wire[]) {
             return {
                 id: item.id,
                 type: item.type,
-                area:item.area,
+                area: item.area,
                 wires: item.wires,
                 name: item.name,
                 locked: false,

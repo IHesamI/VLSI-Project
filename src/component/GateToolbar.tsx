@@ -3,6 +3,10 @@ const TOOLBAR_GATES = [
   { type: 'NAND', },
   { type: 'NOT', },
   { type: 'NOR', },
+  { type: 'AND', },
+  { type: 'OR', },
+  { type: 'XOR', },
+  { type: 'VDD', },
 ];
 
 export default function GateToolbar({ onDragStartGate }:{

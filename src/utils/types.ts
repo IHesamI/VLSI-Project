@@ -1,3 +1,4 @@
+export type gate_types = 'NAND' | 'NOT' | 'NOR' | 'AND' | 'OR' | 'XOR' | 'VDD';
 export type Cell = {
     id: string | number;
     name: string,
@@ -8,7 +9,7 @@ export type Cell = {
     dv?: number;
     fixed?: boolean,
     area: number,
-    type: 'NAND' | 'OR' | 'NOR',
+    type: gate_types,
     x?: number;
     y?: number;
 }
@@ -23,7 +24,7 @@ export type Wire = {
 export type Gate = {
     "id": number;
     "name": string;
-    "type": 'NAND' | 'OR' | 'NOR',
+    "type": gate_types,
     "x": number;
     "y": number;
 }

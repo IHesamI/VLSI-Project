@@ -11,7 +11,7 @@ export default function StatusBar({
     handleVisualizer: () => void;
     onExport: () => void;
     onImport: (data: any) => void;
-    onSaveCurrent:()=>void;
+    onSaveCurrent: () => void;
   }) {
 
   const inputRef = useRef<HTMLInputElement>(null);
@@ -44,9 +44,9 @@ export default function StatusBar({
     <div className="status-bar">
       <input style={{ display: 'none' }} type="file" accept=".json" ref={inputRef} onChange={handleFileChange} />
       <div className="left-actions">
-        <SaveExampleButton
-         onSave={onSaveCurrent}
-        />
+        <button type="button" className="btn btn-save" onClick={onSaveCurrent}>
+          Save
+        </button>
         <button type="button" className="btn btn-clear" onClick={onClear}>
           Clear all
         </button>

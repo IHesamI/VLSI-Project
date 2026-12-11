@@ -93,10 +93,25 @@ h1 span {
   color: #1e1e2f;
   border-color: #fde68a;
 }
-.gate-btn[data-type='XOR'] {
-  background: #f5c2e7;
+.gate-btn[data-type='AND'] {
+  background: #cba6f7;
   color: #1e1e2f;
-  border-color: #fad1f0;
+  border-color: #ddc3fa;
+}
+.gate-btn[data-type='OR'] {
+  background: #fab387;
+  color: #1e1e2f;
+  border-color: #fccaa8;
+}
+.gate-btn[data-type='XOR'] {
+  background: #f38ba8;
+  color: #1e1e2f;
+  border-color: #f7aec2;
+}
+.gate-btn[data-type='VDD'] {
+  background: #94e2d5;
+  color: #1e1e2f;
+  border-color: #b6ede5;
 }
 
 .canvas-wrapper {
@@ -151,28 +166,64 @@ canvas {
   box-shadow: 0 2px 0 #181825, 0 6px 12px black;
 }
 
-.btn-clear {
-  background: #f38ba8;
-  color: #1e1e2f;
-  border: 1px solid #ffb3c1;
-}
-
-.btn-visualize {
-  background: #a6e3a1;
-  color: #1e1e2f;
-  border: 1px solid #c5f0c0;
-}
-
-.btn-import {
-  background: #e3d4a1;
-  color: #1e1e2f;
-  border: 1px solid #f0e3c0;
-}
-
+.btn-clear,
+.btn-save,
+.btn-visualize,
+.btn-import,
 .btn-export {
-  background: #a1abe3;
-  color: #1e1e2f;
-  border: 1px solid #c0e2f0;
+  background: #a1b7e3;      /* same background for all */
+  color: #19191b;
+  border: 1px solid #c0c9f0;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.2;
+}
+
+.btn-clear:hover,
+.btn-visualize:hover,
+.btn-save:hover,
+.btn-import:hover,
+.btn-export:hover {
+  filter: brightness(0.95);
+  transform: translateY(-1px);
+  color: #000000;
+}
+
+.btn-clear:active,
+.btn-visualize:active,
+.btn-save:active,
+.btn-import:active,
+.btn-export:active {
+  transform: translateY(0);
+  filter: brightness(0.9);
+}
+
+.btn-clear:focus-visible,
+.btn-visualize:focus-visible,
+.btn-save:focus-visible,
+.btn-import:focus-visible,
+.btn-export:focus-visible {
+  outline: 2px solid #a1abe3;
+  outline-offset: 2px;
+}
+
+.btn-clear:disabled,
+.btn-visualize:disabled,
+.btn-import:disabled,
+.btn-save:disabled,
+.btn-export:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
 }
 
 .hint {
@@ -577,15 +628,7 @@ canvas {
     color: #999;
 }
 
-.btn-save {
-    background-color: #ffba59;
-    color: #000000;
-    border: 1px solid #ffffff;
-}
 
-.btn-save:hover {
-    border: 1px solid #1555c0;
-}
 .btn-example {
     background-color: #ffffff;
     color: #000000;

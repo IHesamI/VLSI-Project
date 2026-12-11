@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { FM_algorithm } from '../utils/FM';
 import { findUniquePartitoins } from '../utils/KL';
+import type { Cell } from '../utils/types';
 
 /* ---------- Types ---------- */
 export type Wire = {
@@ -10,18 +11,6 @@ export type Wire = {
   toInputIndex: number;
 };
 
-export type Cell = {
-  id: string | number;
-  name: string;
-  outNets: number[];
-  locked: boolean;
-  partition: null | number;
-  wires: Wire[];
-  dv?: number;
-  fixed?: boolean;
-  area: number;
-  type: 'NAND' | 'OR' | 'NOR';
-};
 
 export interface RoundEntry {
   cellId: string | number;
